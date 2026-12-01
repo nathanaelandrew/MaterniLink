@@ -30,6 +30,7 @@
                 <h4>No conversations yet</h4>
                 {% if user.role == 'Doctor' %}
                     <p>Patients appear here once they book a visit with you.</p>
+                    <a href="{% url 'home:doctor_patients' %}" class="link-arrow">Open your patients<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% else %}
                     <p>Request a visit with a doctor and you will be able to message them here.</p>
                     <a href="{% url 'profile:appointments' %}" class="link-arrow">Book a visit<svg class="icon"><use href="#i-arrow-right"/></svg></a>

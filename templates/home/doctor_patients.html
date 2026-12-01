@@ -67,13 +67,15 @@
                 {% if show == 'unbooked' and not q %}
                     <h4>Everyone has a visit booked</h4>
                     <p>All of your patients have an upcoming confirmed appointment with you.</p>
+                    <a href="{% url 'home:doctor_patients' %}" class="link-arrow">Show all patients<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% elif q %}
                     <h4>No patients match "{{ q }}"</h4>
                     <p>Try a different name, or clear the search.</p>
-                    <a href="{% url 'home:doctor_patients' %}" class="link-arrow">Clear search</a>
+                    <a href="{% url 'home:doctor_patients' %}" class="link-arrow">Clear search<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% else %}
                     <h4>No patients yet</h4>
                     <p>Patients appear here once they book a visit with you or are assigned to you.</p>
+                    <a href="{% url 'home:doctor_requests' %}" class="link-arrow">Check new requests<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% endif %}
             </div>
         </div>

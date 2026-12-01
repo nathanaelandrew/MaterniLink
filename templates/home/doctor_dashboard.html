@@ -80,6 +80,7 @@
                 <div class="empty__icon"><svg class="icon"><use href="#i-calendar"/></svg></div>
                 <h4>A clear day</h4>
                 <p>No confirmed visits are scheduled for today.</p>
+                <a href="{% url 'home:doctor_calendar' %}" class="link-arrow">Open calendar<svg class="icon"><use href="#i-arrow-right"/></svg></a>
             </div>
         {% endfor %}
     </section>
@@ -117,6 +118,7 @@
                 <div class="empty__icon"><svg class="icon"><use href="#i-check"/></svg></div>
                 <h4>All caught up</h4>
                 <p>New appointment requests will appear here.</p>
+                <a href="{% url 'home:doctor_patients' %}" class="link-arrow">Open your patients<svg class="icon"><use href="#i-arrow-right"/></svg></a>
             </div>
         {% endfor %}
     </section>
@@ -154,7 +156,8 @@
                 </article>
             {% empty %}
                 <div class="empty" style="grid-column: 1 / -1;">
-                    <p class="mb-0">Nothing scheduled yet. Accepted requests will show up here.</p>
+                    <p>Nothing scheduled yet. Accepted requests will show up here.</p>
+                    <a href="{% url 'home:doctor_requests' %}" class="link-arrow">Review requests<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 </div>
             {% endfor %}
         </div>

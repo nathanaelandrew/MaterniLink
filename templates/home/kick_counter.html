@@ -166,6 +166,12 @@
         setTimeout(function () { dot.remove(); }, 750);
     }
 
+    /* The count rolls only the digits that change (MaterniLink.roll in ui.js) */
+    function showKicks(n) {
+        if (window.MaterniLink && window.MaterniLink.roll) { window.MaterniLink.roll(kickDisplay, n); }
+        else { kickDisplay.textContent = n; }
+    }
+
     /* Floating "+1" above the button */
     function floatPlusOne() {
         var plus = document.createElement('span');
@@ -180,7 +186,7 @@
 
         startTimer();
         kicks++;
-        kickDisplay.textContent = kicks;
+        showKicks(kicks);
 
         kickDisplay.classList.remove('is-bump');
         void kickDisplay.offsetWidth; // restart the animation
@@ -205,7 +211,7 @@
         kicks = 0;
         secondsElapsed = 0;
         sessionStarted = false;
-        kickDisplay.textContent = '0';
+        showKicks(0);
         timerDisplay.textContent = '00:00';
         setStatus('Ready to start', 'pill--neutral');
         stage.classList.remove('is-active', 'is-complete');

@@ -33,6 +33,7 @@
             <div class="empty__icon"><svg class="icon"><use href="#i-bell"/></svg></div>
             <h4>No notifications yet</h4>
             <p>Updates about appointments, prescriptions and test results will appear here.</p>
+            <a href="{% url 'user_settings:settings' %}" class="link-arrow">Choose email updates<svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
     {% endfor %}
 </section>

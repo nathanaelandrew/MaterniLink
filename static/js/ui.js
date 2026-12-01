@@ -12,8 +12,10 @@
      - Click ripple on buttons and actions ....... "Ripple Button"
      - Travelling light on the progress card ..... "Border Beam"
      - Gentle 3D tilt on landing features ........ "Parallax Tilt"
+     - Number roll on the kick count ............. "Number Ticker"
      - Pop on header badges when counts change ... "Animated Badge"
      - Reading progress bar on long pages ........ "Scroll Progress"
+   Numbers marked data-count show their real value at once (no count-up).
 
    Everything respects reduced motion: the system setting and the
    "Reduce animations" preference (body.reduce-motion). */
@@ -49,30 +51,64 @@
     /* Core                                                               */
     /* ------------------------------------------------------------------ */
 
-    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-    /* Animate a number from 0 to its target. Target comes from data-count,
-       decimals from data-decimals. The final text is always the exact value. */
+    /* Numbers marked data-count are written by the server and shown as they
+       are. They used to count up from 0 on every visit, which showed a wrong
+       reading (a blood pressure of 38/21) for a second. */
     function countUp(el) {
-        if (el.dataset.counted) { return; }
-        el.dataset.counted = '1';
         var target = parseFloat(el.getAttribute('data-count'));
         if (isNaN(target)) { return; }
         var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
-        var duration = parseInt(el.getAttribute('data-duration') || '1100', 10);
-
-        if (reduceMotion()) { el.textContent = target.toFixed(decimals); return; }
-
-        var start = null;
-        function frame(ts) {
-            if (start === null) { start = ts; }
-            var p = Math.min((ts - start) / duration, 1);
-            el.textContent = (target * easeOutCubic(p)).toFixed(decimals);
-            if (p < 1) { requestAnimationFrame(frame); }
-            else { el.textContent = target.toFixed(decimals); }
-        }
-        requestAnimationFrame(frame);
+        el.textContent = target.toFixed(decimals);
     }
+
+    /* Number roll. Only the digits that changed move: they rise when the
+       value grows and fall when it shrinks, through a slight blur. Screen
+       readers get the whole number. Usage: MaterniLink.roll(el, 12) */
+    function roll(el, value) {
+        var next = String(value);
+        var prev = el.hasAttribute('data-roll') ? el.getAttribute('data-roll') : el.textContent.trim();
+        el.setAttribute('data-roll', next);
+        if (prev === next) { return; }
+        if (reduceMotion()) { el.textContent = next; return; }
+
+        var dir = parseFloat(next) >= parseFloat(prev) ? 'up' : 'down';
+        var digits = document.createElement('span');
+        digits.className = 'ml-roll';
+        digits.setAttribute('aria-hidden', 'true');
+
+        for (var i = 0; i < next.length; i++) {
+            var ch = next.charAt(i);
+            var before = prev.charAt(prev.length - (next.length - i)); /* same place, counted from the right */
+            var cell = document.createElement('span');
+            cell.className = 'ml-roll__cell';
+            if (ch === before) {
+                cell.textContent = ch;
+            } else {
+                cell.className += ' is-' + dir;
+                var incoming = document.createElement('span');
+                incoming.className = 'ml-roll__in';
+                incoming.textContent = ch;
+                cell.appendChild(incoming);
+                if (before) {
+                    var outgoing = document.createElement('span');
+                    outgoing.className = 'ml-roll__out';
+                    outgoing.textContent = before;
+                    cell.appendChild(outgoing);
+                }
+            }
+            digits.appendChild(cell);
+        }
+
+        var spoken = document.createElement('span');
+        spoken.className = 'ml-sr';
+        spoken.textContent = next;
+        el.textContent = '';
+        el.appendChild(spoken);
+        el.appendChild(digits);
+    }
+
+    window.MaterniLink = window.MaterniLink || {};
+    window.MaterniLink.roll = roll;
 
     function initReveal() {
         var items = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
@@ -86,9 +122,10 @@
             });
         });
 
+        counters.forEach(countUp);
+
         if (!('IntersectionObserver' in window) || reduceMotion()) {
             items.forEach(function (el) { el.classList.add('is-in'); });
-            counters.forEach(countUp);
             return;
         }
 
@@ -97,18 +134,11 @@
                 if (!entry.isIntersecting) { return; }
                 var el = entry.target;
                 el.classList.add('is-in');
-                el.querySelectorAll('[data-count]').forEach(countUp);
-                if (el.hasAttribute('data-count')) { countUp(el); }
                 io.unobserve(el);
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
 
         items.forEach(function (el) { io.observe(el); });
-
-        /* Counters that are not inside a revealed block animate on their own */
-        counters.forEach(function (el) {
-            if (!el.closest('[data-reveal]')) { io.observe(el); }
-        });
     }
 
     function initHeader() {
@@ -185,7 +215,7 @@
     }
 
     function initTitles() {
-        document.querySelectorAll('.page-title, .hero-landing h1, .start-card__title, .error-page .page-title')
+        document.querySelectorAll('.page-title, .hero-landing h1, .start-card__title')
             .forEach(function (el) {
                 if (el.classList.contains('ml-words') || !canSplit(el)) { return; }
                 splitWords(el);
@@ -198,7 +228,7 @@
     var SPOT = '.panel, .action, .feature, .start-card, .auth-card, .signup__form, .appt';
 
     function initSpotlight() {
-        if (!finePointer) { return; }
+        if (!finePointer || !document.querySelector(SPOT)) { return; }
         var current = null, x = 0, y = 0, queued = false;
 
         function paint() {
@@ -290,8 +320,8 @@
         }, { passive: true });
     }
 
-    /* 4b. Shimmer. Solid buttons get a band of light that sweeps across on
-           hover (and on a slow loop for the landing page's main button). */
+    /* 5. Shimmer. Solid buttons get a band of light that sweeps across on
+          hover (and on a slow loop for the landing page's main button). */
     function initShimmer() {
         document.querySelectorAll('.button, .btn-sage').forEach(function (btn) {
             anchor(btn);
@@ -299,7 +329,7 @@
         });
     }
 
-    /* 5. Border beam. A short arc of light travels around the edge of the
+    /* 6. Border beam. A short arc of light travels around the edge of the
           dashboard's progress card (and the Start tracking card). */
     function initBeam() {
         document.querySelectorAll('.hero, .start-card').forEach(function (card) {
@@ -312,7 +342,7 @@
         });
     }
 
-    /* 6. Parallax tilt on the landing page feature cards. */
+    /* 7. Parallax tilt on the landing page feature cards. */
     function initTilt() {
         if (!finePointer) { return; }
         document.querySelectorAll('.features .feature').forEach(function (card) {
@@ -338,7 +368,7 @@
         });
     }
 
-    /* 7. Badge pop. comm.js refreshes the header counts on its own; when a
+    /* 8. Badge pop. comm.js refreshes the header counts on its own; when a
           count appears or goes up, the badge gives a small bounce. */
     function initBadges() {
         if (!('MutationObserver' in window)) { return; }
@@ -363,7 +393,7 @@
         });
     }
 
-    /* 8. Reading progress. A thin sage line under the header on long pages
+    /* 9. Reading progress. A thin sage line under the header on long pages
           such as the Privacy Notice, Records or a patient chart. */
     function initProgress() {
         var bar = document.createElement('div');

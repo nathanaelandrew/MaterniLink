@@ -2639,22 +2639,55 @@ body.is-mother::after {
 
    /* ==========================================================================
    26. Motion layer: 21st.dev-style effects (driven by static/js/ui.js)
-   Blur fade, blur-in titles, page transitions, spotlight cards, gliding
-   tabs, shimmer and ripple buttons, border beam, tilt, badge pop, shiny
-   text and a reading progress bar. All of it switches off with reduced
-   motion (system setting or the "Reduce animations" preference).
+   Revised December 1: entrances, hover effects, ripple and beam stay (by
+   choice); numbers show their real value at once, nothing bounces, hover
+   movement never sticks on touch screens, and the kick count rolls.
+   All of it switches off with reduced motion (system setting or the
+   "Reduce animations" preference).
    ========================================================================== */
 @property --ml-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
+:root {
+    /* One set of motion tokens */
+    --ml-ease-out: cubic-bezier(.32, .72, 0, 1);       /* entering and leaving */
+    --ml-ease-in-out: cubic-bezier(.77, 0, .175, 1);   /* moving on screen */
+    --ml-press: 150ms;                                  /* press, hover, colour */
+    --ml-pop: 200ms;                                    /* menus, small popovers */
+    --ml-panel: 260ms;                                  /* toasts, drawers, panels */
+    --ml-page: 340ms;                                   /* page transitions */
+}
+
 .ml-rel { position: relative; }
 
-/* 26.1 Blur fade: reveal-on-scroll now comes out of a soft blur ---------- */
+/* Screen-reader-only text (used by the number roll) */
+.ml-sr {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 26.1 Blur fade: reveal-on-scroll comes out of a soft blur ------------- */
 .js [data-reveal] {
     filter: blur(6px);
     transition: opacity .8s var(--ease), transform .8s var(--ease), filter .8s var(--ease);
     transition-delay: var(--d, 0ms);
 }
 .js [data-reveal].is-in { filter: none; }
+
+/* The mother's stat cards set their own transition (section 23), which
+   made them pop in. They now fade in with the rest; the fade waits for
+   their turn, the hover lift doesn't. */
+.js .is-mother .panel.stat[data-reveal] {
+    transition: opacity .8s var(--ease), filter .8s var(--ease), transform .3s var(--ease),
+                box-shadow .3s, background .3s;
+    transition-delay: var(--d, 0ms), var(--d, 0ms), 0s, 0s, 0s;
+}
 
 /* 26.2 Blur-in titles: words rise out of a blur one after another -------- */
 .ml-words .ml-word {
@@ -2668,25 +2701,26 @@ body.is-mother::after {
 @keyframes ml-word-in { from { opacity: 0; filter: blur(10px); transform: translateY(.32em); } }
 
 /* 26.3 Page transitions (Chrome, Edge, Safari 18.2+; others just load) --- */
+/* The header and tab bar stay put, the page cross-fades, and the active
+   pill travels from the old tab to the new one. */
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
 }
 
 .app-header { view-transition-name: ml-header; }
 .tabbar { view-transition-name: ml-tabbar; }
-/* The active pill slides from the old tab to the new one */
 .nav-links .nav-link-pill.is-active { view-transition-name: ml-nav-active; }
 .tabbar a.is-active { view-transition-name: ml-tab-active; }
 .seg a.is-active { view-transition-name: ml-seg-active; }
 
-::view-transition-old(root) { animation: ml-vt-out .2s var(--ease) both; }
-::view-transition-new(root) { animation: ml-vt-in .42s var(--ease) both; }
+::view-transition-old(root) { animation: ml-vt-out 180ms var(--ml-ease-out) both; }
+::view-transition-new(root) { animation: ml-vt-in var(--ml-page) var(--ml-ease-out) both; }
 ::view-transition-group(ml-nav-active),
 ::view-transition-group(ml-tab-active),
-::view-transition-group(ml-seg-active) { animation-duration: .45s; animation-timing-function: cubic-bezier(.34, 1.25, .64, 1); }
+::view-transition-group(ml-seg-active) { animation-duration: var(--ml-page); animation-timing-function: var(--ml-ease-out); }
 
 @keyframes ml-vt-out { to { opacity: 0; } }
-@keyframes ml-vt-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ml-vt-in { from { opacity: 0; transform: translateY(8px); } }
 
 html:has(body.reduce-motion)::view-transition-group(*),
 html:has(body.reduce-motion)::view-transition-old(*),
@@ -2739,7 +2773,7 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
 .ml-glide.is-over-active { opacity: 0; }
 .nav-links.has-glide .nav-link-pill:not(.is-active):hover { background: transparent; }
 
-/* 26.6 Shimmer and ripple buttons -------------------------------------- */
+/* 26.6 Shimmer, ripple and press --------------------------------------- */
 .ml-btn,
 .ml-ripple-host { overflow: hidden; isolation: isolate; }
 
@@ -2771,6 +2805,36 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
 }
 @keyframes ml-ripple { 0% { transform: scale(0); opacity: .22; } 100% { transform: scale(1); opacity: 0; } }
 
+/* Buttons answer the press on the same frame */
+.button:active,
+.btn-sage:active { transform: scale(.97); }
+
+/* Fingers can't hover: on touch screens a tap must not leave a hover
+   movement stuck after the finger lifts. */
+@media (hover: none) {
+    .button:hover,
+    .btn-sage:hover,
+    .action:hover,
+    .appt:hover,
+    .appt-mini:hover,
+    .patient:hover,
+    .notice:hover,
+    .stat-link:hover,
+    .cal__chip:hover,
+    .feature:hover,
+    .fab:hover,
+    .is-mother .panel.stat:hover,
+    .role:hover .role__body,
+    .action:hover .action__icon,
+    .action:hover .action__go,
+    .patient:hover .patient__go,
+    .notice:hover .notice__go,
+    .link-arrow:hover .icon,
+    .back-link:hover .icon,
+    .brand:hover .brand__mark,
+    .button:hover .icon-nudge { transform: none; }
+}
+
 /* 26.7 Border beam: an arc of light travels around the progress card ---- */
 .ml-beam,
 .hero > .ml-beam {
@@ -2797,13 +2861,35 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
     transition: transform .15s linear, box-shadow .3s, background .3s;
 }
 
-/* 26.9 Badge pop and bell ring when a new message or notification lands - */
-.count-badge.ml-pop { animation: ml-pop .55s var(--ease-spring); }
-.tool-btn.ml-ring > .icon { transform-origin: 50% 15%; animation: ml-ring .9s ease; }
-/* The active mobile tab gives a small bounce on arrival */
-.tabbar a.is-active .icon { animation: ml-pop .55s var(--ease-spring) .12s both; }
+/* 26.9 Toasts and small panels enter without a bounce ------------------- */
+.toast-msg { animation: toast-in var(--ml-panel) var(--ml-ease-out) both; }
+.toast-msg.is-leaving { animation: toast-out 190ms var(--ml-ease-out) forwards; }
+.resched__form { animation: slide-down var(--ml-pop) var(--ml-ease-out) both; }
 
-@keyframes ml-pop { 0% { transform: scale(.5); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+/* 26.10 Number roll (kick count) ---------------------------------------- */
+.kick-count { font-variant-numeric: tabular-nums; }
+.ml-roll { display: inline-flex; }
+.ml-roll__cell { position: relative; display: inline-block; }
+.ml-roll__in { display: inline-block; }
+.ml-roll__out { position: absolute; inset: 0; text-align: center; pointer-events: none; }
+
+.ml-roll__cell.is-up .ml-roll__in { animation: ml-roll-in-up 260ms var(--ml-ease-out) both; }
+.ml-roll__cell.is-up .ml-roll__out { animation: ml-roll-out-up 200ms var(--ml-ease-out) forwards; }
+.ml-roll__cell.is-down .ml-roll__in { animation: ml-roll-in-down 260ms var(--ml-ease-out) both; }
+.ml-roll__cell.is-down .ml-roll__out { animation: ml-roll-out-down 200ms var(--ml-ease-out) forwards; }
+
+@keyframes ml-roll-in-up { from { opacity: 0; transform: translateY(.45em); filter: blur(.08em); } }
+@keyframes ml-roll-out-up { to { opacity: 0; transform: translateY(-.45em); filter: blur(.08em); } }
+@keyframes ml-roll-in-down { from { opacity: 0; transform: translateY(-.45em); filter: blur(.08em); } }
+@keyframes ml-roll-out-down { to { opacity: 0; transform: translateY(.45em); filter: blur(.08em); } }
+
+/* 26.11 Badge pop and bell ring when a new message or notification lands  */
+.count-badge.ml-pop { animation: ml-pop .45s var(--ml-ease-out); }
+.tool-btn.ml-ring > .icon { transform-origin: 50% 15%; animation: ml-ring .8s ease; }
+/* The active mobile tab gives a small bounce on arrival */
+.tabbar a.is-active .icon { animation: ml-pop .5s var(--ml-ease-out) .12s both; }
+
+@keyframes ml-pop { 0% { transform: scale(.6); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @keyframes ml-ring {
     0%, 100% { transform: rotate(0); }
     15% { transform: rotate(14deg); }
@@ -2813,7 +2899,7 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
     75% { transform: rotate(2deg); }
 }
 
-/* 26.10 Shiny text on the landing page eyebrow -------------------------- */
+/* 26.12 Shiny text on the landing page eyebrow -------------------------- */
 @media (prefers-reduced-motion: no-preference) {
     body:not(.reduce-motion) .hero-landing > .eyebrow {
         background: linear-gradient(100deg, var(--sage-600) 42%, #A9C4B2 50%, var(--sage-600) 58%) 0 0 / 250% 100%;
@@ -2825,7 +2911,7 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
 }
 @keyframes ml-shine { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0 0; } }
 
-/* 26.11 Reading progress bar on long pages ------------------------------ */
+/* 26.13 Reading progress bar on long pages ------------------------------ */
 .ml-progress {
     position: fixed;
     top: 0;
@@ -2842,10 +2928,11 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
 }
 .ml-progress.is-on { opacity: 1; }
 
-/* 26.12 Reduced motion -------------------------------------------------- */
+/* 26.14 Reduced motion -------------------------------------------------- */
 /* Endless loops stop after one pass instead of spinning at top speed */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-iteration-count: 1 !important; }
-.reduce-motion .ml-word { animation: none; }
+.reduce-motion .ml-word,
+.reduce-motion .ml-beam { animation: none; }
 .reduce-motion [data-reveal] { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2854,3 +2941,34 @@ html:has(body.reduce-motion)::view-transition-new(*) { animation: none !importan
     .ml-beam, .hero > .ml-beam { animation: none; }
     .ml-glide { transition: none; }
 }
+
+/* ==========================================================================
+   27. Design polish (charles-design-tips and charles-polish)
+   ========================================================================== */
+
+/* 27.1 Text: balanced headings, no lone last words in paragraphs --------- */
+h1, h2, h3, h4, .page-title { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+/* 27.2 Tables: numbers right-aligned so the digits line up --------------- */
+.table-clean th.num,
+.table-clean td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.table-clean th.num:last-child,
+.table-clean td.num:last-child { padding-right: 0; }
+
+/* Changing and compared numbers keep steady widths */
+.stat__value,
+.ring__num,
+.timer,
+.session__side,
+.kv dd { font-variant-numeric: tabular-nums; }
+
+/* 27.3 Decline sits at the far end, away from Accept -------------------- */
+.appt-actions__decline { display: flex; margin-left: auto; }
+
+/* 27.4 Empty states: one clear next step --------------------------------- */
+.empty .link-arrow { justify-content: center; }
+.empty .button { margin-top: .15rem; }

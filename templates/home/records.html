@@ -23,7 +23,7 @@
             <div class="empty__icon"><svg class="icon"><use href="#i-file"/></svg></div>
             <h4>No pregnancy profile yet</h4>
             <p>Your records are linked to your pregnancy. Start your profile and they will appear here.</p>
-            <a href="{% url 'home:kick_counter' %}" class="link-arrow">Get started<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+            <a href="{% url 'profile:start_pregnancy' %}" class="link-arrow">Start tracking<svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
     </div>
 {% else %}
@@ -72,6 +72,7 @@
                 {% if tab == 'prescriptions' %}
                     <h4>No prescriptions yet</h4>
                     <p>When your doctor prescribes something, it will appear here with the dosage and instructions.</p>
+                    <a href="{% url 'home:messages' %}" class="link-arrow">Message your doctor<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% else %}
                     <h4>No {% if tab == 'labs' %}lab{% else %}ultrasound{% endif %} results yet</h4>
                     <p>Upload a report as a PDF or photo and it will be saved here for you and your doctor.</p>

@@ -79,6 +79,7 @@
             <div class="empty__icon"><svg class="icon"><use href="#i-calendar"/></svg></div>
             <h4>No visits this month</h4>
             <p>Accepted appointments will be plotted here.</p>
+            <a href="{% url 'home:doctor_requests' %}" class="link-arrow">Review requests<svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
     {% endfor %}
 </section>

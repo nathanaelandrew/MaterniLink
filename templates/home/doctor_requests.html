@@ -64,12 +64,15 @@
                 {% if tab == 'pending' %}
                     <h4>No pending requests</h4>
                     <p>You're all caught up. New requests from patients will appear here.</p>
+                    <a href="?tab=upcoming" class="link-arrow">See upcoming visits<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% elif tab == 'upcoming' %}
                     <h4>Nothing coming up</h4>
                     <p>Accepted and rescheduled visits will be listed here.</p>
+                    <a href="?tab=pending" class="link-arrow">Review pending requests<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% else %}
                     <h4>No history yet</h4>
                     <p>Past and declined visits will be listed here.</p>
+                    <a href="?tab=upcoming" class="link-arrow">See upcoming visits<svg class="icon"><use href="#i-arrow-right"/></svg></a>
                 {% endif %}
             </div>
         </div>

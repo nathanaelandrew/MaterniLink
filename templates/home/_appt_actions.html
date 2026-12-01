@@ -1,6 +1,8 @@
 {% comment %}
-    Accept / decline / reschedule controls for one appointment.
+    Accept / reschedule / decline controls for one appointment.
     Expects: appt, tab, return_to, today.  Optional: compact (accept/decline only).
+    Decline sits alone at the far end, away from Accept, and asks first:
+    it can't be undone and the mother is told at once.
 {% endcomment %}
 <div class="appt-actions">
     {% if appt.status == 'Pending' %}
@@ -10,9 +12,6 @@
             <input type="hidden" name="tab" value="{{ tab }}">
             <button type="submit" name="action" value="accept" class="button button--sm">
                 <svg class="icon"><use href="#i-check"/></svg>Accept
-            </button>
-            <button type="submit" name="action" value="decline" class="button button--sm button--ghost">
-                <svg class="icon"><use href="#i-x"/></svg>Decline
             </button>
         </form>
     {% endif %}
@@ -32,5 +31,17 @@
                 <button type="submit" class="button button--sm">Move visit</button>
             </form>
         </details>
+    {% endif %}
+
+    {% if appt.status == 'Pending' %}
+        <form method="post" action="{% url 'home:appointment_respond' appt.pk %}" class="appt-actions__decline"
+              onsubmit="return confirm('Decline {{ appt.mother.first_name|escapejs }}\'s request for {{ appt.scheduled_datetime|date:"M j" }} at {{ appt.scheduled_datetime|date:"g:i A" }}? She will be told right away.');">
+            {% csrf_token %}
+            <input type="hidden" name="return_to" value="{{ return_to }}">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            <button type="submit" name="action" value="decline" class="button button--sm button--ghost">
+                <svg class="icon"><use href="#i-x"/></svg>Decline
+            </button>
+        </form>
     {% endif %}
 </div>
