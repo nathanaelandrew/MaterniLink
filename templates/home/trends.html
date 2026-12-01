@@ -129,6 +129,7 @@
                     <tbody>
                         {% for f in fhr_recent %}
                             <tr>
+                                <td>{{ f.recorded_date|date:"M j, Y" }}</td>
                                 <td class="num">{{ f.gestational_age_weeks }}</td>
                                 <td class="num"><strong>{{ f.fetal_heart_rate_bpm }} bpm</strong></td>
                                 <td class="num">{% if f.fundal_height_cm is not None %}{{ f.fundal_height_cm|floatformat:1 }} cm{% else %}—{% endif %}</td>
