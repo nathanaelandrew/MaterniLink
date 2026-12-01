@@ -1,9 +1,8 @@
 from django.shortcuts import render, redirect
 
 # Change the version (a date) whenever the Privacy Notice changes.
-PRIVACY_VERSION = '2026-11-24'
-# TODO: put the team's real contact email here.
-PRIVACY_CONTACT_EMAIL = 'maternilink.team@example.com'
+PRIVACY_VERSION = '2026-12-01'
+PRIVACY_CONTACT_EMAIL = 'mnathanaelandrew@gmail.com'
 
 
 def onboarding(request):
